@@ -25,6 +25,6 @@ void gmarkdown_document_free(GMarkdownDocument *doc);
 G_DEFINE_AUTOPTR_CLEANUP_FUNC(GMarkdownDocument, gmarkdown_document_free)
 
 char *gmarkdown_document_wrap_html(const GMarkdownDocument *doc,
-    const char *title, const char *theme);
+    const char *title, const char *theme, gboolean welcome);
 
 #endif

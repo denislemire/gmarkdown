@@ -302,7 +302,7 @@ gmarkdown_document_free(GMarkdownDocument *doc)
 
 char *
 gmarkdown_document_wrap_html(const GMarkdownDocument *doc, const char *title,
-    const char *theme)
+    const char *theme, gboolean welcome)
 {
 	const char *hl = "vendor/github.min.css";
 	g_autofree char *escaped = NULL;
@@ -323,7 +323,7 @@ gmarkdown_document_wrap_html(const GMarkdownDocument *doc, const char *title,
 	    "<link rel=\"stylesheet\" href=\"" GMARKDOWN_SCHEME
 	    "://bundle/%s\">\n"
 	    "</head>\n"
-	    "<body>\n"
+	    "<body%s>\n"
 	    "<article class=\"markdown-body\">\n%s\n</article>\n"
 	    "<script src=\"" GMARKDOWN_SCHEME "://bundle/vendor/highlight.min.js\"></script>\n"
 	    "%s"
@@ -333,6 +333,7 @@ gmarkdown_document_wrap_html(const GMarkdownDocument *doc, const char *title,
 	    theme != NULL ? theme : "light",
 	    escaped,
 	    hl,
+	    welcome ? " class=\"welcome\"" : "",
 	    doc->body_html != NULL ? doc->body_html : "",
 	    doc->has_mermaid ?
 		"<script src=\"" GMARKDOWN_SCHEME

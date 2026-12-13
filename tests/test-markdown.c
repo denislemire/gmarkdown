@@ -54,11 +54,17 @@ main(void)
 	}
 	if (!saw_h1)
 		return (fail("heading"));
-	html = gmarkdown_document_wrap_html(doc, "Fixture", "light");
+	html = gmarkdown_document_wrap_html(doc, "Fixture", "light", FALSE);
 	if (html == NULL || strstr(html, "markdown-body") == NULL)
 		return (fail("wrap"));
 	if (strstr(html, "mermaid.min.js") == NULL)
 		return (fail("wrap mermaid script"));
+	g_free(html);
+	html = gmarkdown_document_wrap_html(doc, "GMarkdown", "dark", TRUE);
+	if (strstr(html, "data-theme=\"dark\"") == NULL ||
+	    strstr(html, "<body class=\"welcome\">") == NULL ||
+	    strstr(html, "github-dark.min.css") == NULL)
+		return (fail("dark welcome"));
 	g_free(html);
 	gmarkdown_document_free(doc);
 	fprintf(stderr, "PASS gfm fixture\n");
