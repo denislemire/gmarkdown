@@ -99,12 +99,13 @@ load_markdown_bytes(GMarkdownWindow *self, const char *text, gssize len,
 	doc = gmarkdown_document_parse(text, len);
 	if (doc == NULL)
 		return;
-	html = gmarkdown_document_wrap_html(doc, title, current_theme());
+	html = gmarkdown_document_wrap_html(doc, title, current_theme(),
+	    self->file == NULL);
 	fill_toc(self, doc);
 	gtk_label_set_text(GTK_LABEL(self->title_label),
 	    title != NULL ? title : "GMarkdown");
 	webkit_web_view_load_html(self->view, html,
-	    self->base_uri != NULL ? self->base_uri : "about:blank");
+	    self->base_uri != NULL ? self->base_uri : GMARKDOWN_SCHEME "://bundle/");
 }
 
 static gboolean
@@ -346,10 +347,24 @@ theme_changed(AdwStyleManager *sm, GParamSpec *pspec, gpointer data)
 {
 	GMarkdownWindow *self = data;
 
-	(void)sm;
+	g_autoptr(GBytes) welcome = NULL;
+	GdkRGBA background;
+	const char *text;
+	gsize len;
+
 	(void)pspec;
-	if (self->file != NULL)
+	gdk_rgba_parse(&background, adw_style_manager_get_dark(sm) ?
+	    "#0d1117" : "#ffffff");
+	webkit_web_view_set_background_color(self->view, &background);
+	if (self->file != NULL) {
 		reload_file(self);
+		return;
+	}
+	welcome = g_resources_lookup_data(GMARKDOWN_RESOURCE_PATH "/welcome.md",
+	    G_RESOURCE_LOOKUP_FLAGS_NONE, NULL);
+	g_return_if_fail(welcome != NULL);
+	text = g_bytes_get_data(welcome, &len);
+	load_markdown_bytes(self, text, (gssize)len, "GMarkdown");
 }
 
 static gboolean
@@ -505,9 +520,7 @@ gmarkdown_window_init(GMarkdownWindow *self)
 	g_signal_connect_object(sm, "notify::dark", G_CALLBACK(theme_changed),
 	    self, 0);
 
-	load_markdown_bytes(self,
-	    "# GMarkdown\n\nOpen a Markdown file, or drop one here.\n",
-	    -1, "GMarkdown");
+	theme_changed(sm, NULL, self);
 }
 
 GtkWidget *
